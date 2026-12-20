@@ -34,7 +34,6 @@ export interface BackendApi {
         ): Promise<{ text: string }>;
     };
     generate: {
-        raw(input: GenerationRequestDTO): Promise<unknown>;
         quiet(input: GenerationRequestDTO): Promise<unknown>;
     };
     commands: {
@@ -178,10 +177,9 @@ export function initBackend(api: BackendApi): () => void {
             signal,
             userId,
         };
+        const connection = msg.connectionId ? { connection_id: msg.connectionId } : {};
         const dispatch = (extra: Pick<GenerationRequestDTO, 'reasoning'>): Promise<unknown> =>
-            msg.connectionId
-                ? api.generate.raw({ type: 'raw', connection_id: msg.connectionId, ...base, ...extra })
-                : api.generate.quiet({ type: 'quiet', ...base, ...extra });
+            api.generate.quiet({ type: 'quiet', ...connection, ...base, ...extra });
 
         return dispatch({ reasoning: { source: 'off' } }).catch((err: unknown) => {
             if (signal.aborted || isAbortError(err) || !/reasoning/i.test(errorMessage(err))) throw err;

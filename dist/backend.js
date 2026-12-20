@@ -213,7 +213,8 @@ function initBackend(api) {
       signal,
       userId
     };
-    const dispatch = (extra) => msg.connectionId ? api.generate.raw({ type: "raw", connection_id: msg.connectionId, ...base, ...extra }) : api.generate.quiet({ type: "quiet", ...base, ...extra });
+    const connection = msg.connectionId ? { connection_id: msg.connectionId } : {};
+    const dispatch = (extra) => api.generate.quiet({ type: "quiet", ...connection, ...base, ...extra });
     return dispatch({ reasoning: { source: "off" } }).catch((err) => {
       if (signal.aborted || isAbortError(err) || !/reasoning/i.test(errorMessage(err)))
         throw err;

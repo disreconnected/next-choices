@@ -88,7 +88,7 @@ function makeFake() {
                 return { text: host.macros(template) };
             },
         },
-        generate: { raw: generate('raw'), quiet: generate('quiet') },
+        generate: { quiet: generate('quiet') },
         log: {
             info: (m) => void logs.push(`info ${m}`),
             warn: (m) => void logs.push(`warn ${m}`),
@@ -473,14 +473,14 @@ describe('generate', () => {
         expect(input).not.toHaveProperty('connection_id');
     });
 
-    test('a saved profile uses generate.raw with its connection_id', async () => {
+    test('a saved profile uses generate.quiet with its connection_id so the host fills in its model', async () => {
         const { fake } = start();
         await fake.deliver(request({ connectionId: 'conn-9' }));
         expect(fake.generateCalls).toHaveLength(1);
         const [{ kind, input }] = fake.generateCalls;
-        expect(kind).toBe('raw');
+        expect(kind).toBe('quiet');
         expect(input).toMatchObject({
-            type: 'raw',
+            type: 'quiet',
             connection_id: 'conn-9',
             messages: [{ role: 'user', content: 'Suggest replies' }],
             parameters: { max_tokens: 321 },
@@ -610,7 +610,7 @@ describe('generate', () => {
             const [first, second] = fake.generateCalls;
             expect(first!.input.reasoning).toEqual({ source: 'off' });
             expect(second!.input).not.toHaveProperty('reasoning');
-            expect(second!.kind).toBe('raw');
+            expect(second!.kind).toBe('quiet');
             expect(second!.input).toMatchObject({ connection_id: 'conn-9', parameters: { max_tokens: 321 } });
             expect(second!.input.signal).toBe(first!.input.signal);
             expect(fake.replies()).toEqual([{ type: 'result', requestId: 'g1', text: 'second try' }]);
